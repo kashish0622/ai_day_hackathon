@@ -1,0 +1,25 @@
+{
+ "state_version": 3,
+ "cli_version": "1.30.0",
+ "lineage": "7a437ff7-4182-4231-93f2-682996c6ab3d",
+ "serial": 2,
+ "features": {
+  "deployment_history_shadow": {}
+ },
+ "state": {
+  "resources.dashboards.agripulse_dashboard": {
+   "__id__": "01f1fb8bd0f21c43a8832191d5b3970c",
+   "state": {
+    "dataset_catalog": "kashish_bhatt",
+    "dataset_schema": "gold",
+    "display_name": "AgriPulse AI",
+    "embed_credentials": true,
+    "etag": "2628661694",
+    "parent_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-dashboard/dev/resources",
+    "published": true,
+    "serialized_dashboard": "sha256:111477805344ae188a9a3edebbee237686f7626997d9308399b2ed16d414ee51",
+    "warehouse_id": "201ac7d216213bd2"
+   }
+  }
+ }
+}

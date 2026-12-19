@@ -1,0 +1,16 @@
+bundle:
+  name: agripulse-ai
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: kashish_bhatt
+
+targets:
+  dev:
+    default: true
+    workspace:
+      host: https://diggibyte.databricks.com
+      profile: AI_DAY

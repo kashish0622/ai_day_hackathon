@@ -1,0 +1,1417 @@
+{
+  "datasets": [
+    {
+      "name": "ds_kpi",
+      "displayName": "KPIs",
+      "queryLines": [
+        "SELECT (SELECT sum(revenue) FROM kashish_bhatt.gold.orders_daily) AS revenue,\n",
+        " (SELECT sum(quarantined_rows) FROM kashish_bhatt.gold.data_quality_summary) AS quarantined_rows,\n",
+        " (SELECT count_if(is_anomaly) FROM kashish_bhatt.gold.workload_anomalies) AS anomalies_flagged,\n",
+        " (SELECT count_if(status = 'FAILED') FROM kashish_bhatt.gold.workload_anomalies) AS failed_runs,\n",
+        " (SELECT count(*) FROM kashish_bhatt.gold.incident_explanations) AS incidents_explained"
+      ]
+    },
+    {
+      "name": "ds_orders",
+      "displayName": "Orders daily",
+      "queryLines": [
+        "SELECT order_date, crop, orders, qty_kg, revenue, freight_cost FROM kashish_bhatt.gold.orders_daily ORDER BY order_date"
+      ]
+    },
+    {
+      "name": "ds_workload",
+      "displayName": "Pipeline workload",
+      "queryLines": [
+        "SELECT run_date, pipeline_name, runs, failed_runs, avg_duration_sec, cost_usd, retries, rows_written FROM kashish_bhatt.gold.pipeline_workload_daily ORDER BY run_date"
+      ]
+    },
+    {
+      "name": "ds_anomalies",
+      "displayName": "Flagged anomalies",
+      "queryLines": [
+        "SELECT run_id, pipeline_name, start_ts, status, predicted_type, error_class, duration_sec,\n",
+        " round(duration_vs_median, 2) AS duration_vs_median, round(rows_vs_median, 2) AS rows_vs_median,\n",
+        " round(write_read_ratio, 2) AS write_read_ratio, retries, round(anomaly_score, 3) AS anomaly_score\n",
+        " FROM kashish_bhatt.gold.workload_anomalies WHERE is_anomaly ORDER BY start_ts DESC"
+      ]
+    },
+    {
+      "name": "ds_eval",
+      "displayName": "Model evaluation",
+      "queryLines": [
+        "SELECT precision, recall, f1, type_accuracy, tp, fp, fn, n_runs FROM kashish_bhatt.gold.anomaly_eval ORDER BY evaluated_ts DESC LIMIT 1"
+      ]
+    },
+    {
+      "name": "ds_dq",
+      "displayName": "Data quality",
+      "queryLines": [
+        "SELECT dataset, reason, quarantined_rows FROM kashish_bhatt.gold.data_quality_summary ORDER BY quarantined_rows DESC"
+      ]
+    },
+    {
+      "name": "ds_incidents",
+      "displayName": "AI incident explanations",
+      "queryLines": [
+        "SELECT severity, incident_type, subject, category, summary, likely_cause, recommended_action\n",
+        " FROM kashish_bhatt.gold.incident_explanations\n",
+        " ORDER BY CASE severity WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END, incident_type, subject"
+      ]
+    },
+    {
+      "name": "ds_health",
+      "displayName": "Run health",
+      "queryLines": [
+        "SELECT run_date, step, step_runs, failed_steps, rows_in, rows_out, avg_duration_sec FROM kashish_bhatt.gold.pipeline_health_daily ORDER BY run_date, step"
+      ]
+    },
+    {
+      "name": "ds_opt",
+      "displayName": "Optimisation",
+      "queryLines": [
+        "SELECT table_name, cluster_by, files_before, files_after, bytes_before, bytes_after,\n",
+        " round(query_ms_before) AS query_ms_before, round(query_ms_after) AS query_ms_after\n",
+        " FROM kashish_bhatt.ops.optimization_log WHERE unix_timestamp(pass_ts) >= (SELECT max(unix_timestamp(pass_ts)) - 600 FROM kashish_bhatt.ops.optimization_log) ORDER BY table_name"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Overview",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "p1-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## AgriPulse AI \u2014 Overview\n",
+                "\n",
+                "Agriculture operations data (synthetic) flowing through Bronze \u2192 Silver \u2192 Gold with validation, quarantine, ML anomaly detection and AI incident explanations."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p1-revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "revenue",
+                  "displayName": "Order revenue",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Order revenue",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p1-quarantine",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "quarantined_rows",
+                      "expression": "`quarantined_rows`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "quarantined_rows",
+                  "displayName": "Rows quarantined",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Rows quarantined",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p1-anomalies",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "anomalies_flagged",
+                      "expression": "`anomalies_flagged`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "anomalies_flagged",
+                  "displayName": "Anomalies flagged",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Anomalies flagged",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p1-failed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "failed_runs",
+                      "expression": "`failed_runs`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "failed_runs",
+                  "displayName": "Failed pipeline runs",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Failed pipeline runs",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p1-revenue-line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_orders",
+                  "fields": [
+                    {
+                      "name": "order_date",
+                      "expression": "`order_date`"
+                    },
+                    {
+                      "name": "sum(revenue)",
+                      "expression": "SUM(`revenue`)"
+                    },
+                    {
+                      "name": "crop",
+                      "expression": "`crop`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "order_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Date"
+                },
+                "y": {
+                  "fieldName": "sum(revenue)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue (USD)"
+                },
+                "color": {
+                  "fieldName": "crop",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Crop"
+                }
+              },
+              "frame": {
+                "title": "Daily revenue by crop",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p1-revenue-pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_orders",
+                  "fields": [
+                    {
+                      "name": "sum(revenue)",
+                      "expression": "SUM(`revenue`)"
+                    },
+                    {
+                      "name": "crop",
+                      "expression": "`crop`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(revenue)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue"
+                },
+                "color": {
+                  "fieldName": "crop",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Crop"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Revenue share by crop",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "workload",
+      "displayName": "Workload & anomalies",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "p2-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Pipeline workload & anomalies\n",
+                "\n",
+                "IsolationForest on per-pipeline workload features, scored against labelled ground truth (used for evaluation only, never training). Failed runs are flagged by rule."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-precision",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_eval",
+                  "fields": [
+                    {
+                      "name": "precision",
+                      "expression": "`precision`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "precision",
+                  "displayName": "Detector precision",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Detector precision",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-recall",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_eval",
+                  "fields": [
+                    {
+                      "name": "recall",
+                      "expression": "`recall`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "recall",
+                  "displayName": "Detector recall",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Detector recall",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-typeacc",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_eval",
+                  "fields": [
+                    {
+                      "name": "type_accuracy",
+                      "expression": "`type_accuracy`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "type_accuracy",
+                  "displayName": "Anomaly type accuracy",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Anomaly type accuracy",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-nruns",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_eval",
+                  "fields": [
+                    {
+                      "name": "n_runs",
+                      "expression": "`n_runs`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "n_runs",
+                  "displayName": "Successful runs scored",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Successful runs scored",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-duration",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_workload",
+                  "fields": [
+                    {
+                      "name": "run_date",
+                      "expression": "`run_date`"
+                    },
+                    {
+                      "name": "avg(avg_duration_sec)",
+                      "expression": "AVG(`avg_duration_sec`)"
+                    },
+                    {
+                      "name": "pipeline_name",
+                      "expression": "`pipeline_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "run_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Date"
+                },
+                "y": {
+                  "fieldName": "avg(avg_duration_sec)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Seconds"
+                },
+                "color": {
+                  "fieldName": "pipeline_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Pipeline"
+                }
+              },
+              "frame": {
+                "title": "Average run duration by pipeline (sec)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-cost",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_workload",
+                  "fields": [
+                    {
+                      "name": "run_date",
+                      "expression": "`run_date`"
+                    },
+                    {
+                      "name": "sum(cost_usd)",
+                      "expression": "SUM(`cost_usd`)"
+                    },
+                    {
+                      "name": "pipeline_name",
+                      "expression": "`pipeline_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "run_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Date"
+                },
+                "y": {
+                  "fieldName": "sum(cost_usd)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "USD"
+                },
+                "color": {
+                  "fieldName": "pipeline_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Pipeline"
+                }
+              },
+              "frame": {
+                "title": "Daily cost by pipeline (USD)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-bytype",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_anomalies",
+                  "fields": [
+                    {
+                      "name": "predicted_type",
+                      "expression": "`predicted_type`"
+                    },
+                    {
+                      "name": "count(run_id)",
+                      "expression": "COUNT(`run_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "predicted_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Type"
+                },
+                "y": {
+                  "fieldName": "count(run_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Runs"
+                }
+              },
+              "frame": {
+                "title": "Flagged runs by type",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_anomalies",
+                  "fields": [
+                    {
+                      "name": "run_id",
+                      "expression": "`run_id`"
+                    },
+                    {
+                      "name": "pipeline_name",
+                      "expression": "`pipeline_name`"
+                    },
+                    {
+                      "name": "start_ts",
+                      "expression": "`start_ts`"
+                    },
+                    {
+                      "name": "predicted_type",
+                      "expression": "`predicted_type`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "error_class",
+                      "expression": "`error_class`"
+                    },
+                    {
+                      "name": "duration_vs_median",
+                      "expression": "`duration_vs_median`"
+                    },
+                    {
+                      "name": "rows_vs_median",
+                      "expression": "`rows_vs_median`"
+                    },
+                    {
+                      "name": "write_read_ratio",
+                      "expression": "`write_read_ratio`"
+                    },
+                    {
+                      "name": "retries",
+                      "expression": "`retries`"
+                    },
+                    {
+                      "name": "anomaly_score",
+                      "expression": "`anomaly_score`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "run_id",
+                    "displayName": "Run"
+                  },
+                  {
+                    "fieldName": "pipeline_name",
+                    "displayName": "Pipeline"
+                  },
+                  {
+                    "fieldName": "start_ts",
+                    "displayName": "Started"
+                  },
+                  {
+                    "fieldName": "predicted_type",
+                    "displayName": "Type"
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "Status"
+                  },
+                  {
+                    "fieldName": "error_class",
+                    "displayName": "Error"
+                  },
+                  {
+                    "fieldName": "duration_vs_median",
+                    "displayName": "Duration vs median (x)"
+                  },
+                  {
+                    "fieldName": "rows_vs_median",
+                    "displayName": "Rows vs median (x)"
+                  },
+                  {
+                    "fieldName": "write_read_ratio",
+                    "displayName": "Write/read ratio"
+                  },
+                  {
+                    "fieldName": "retries",
+                    "displayName": "Retries"
+                  },
+                  {
+                    "fieldName": "anomaly_score",
+                    "displayName": "Score"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Flagged runs",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 11,
+            "width": 8,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "quality",
+      "displayName": "Data quality & AI",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "p3-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Data quality & AI incident explanations\n",
+                "\n",
+                "Invalid rows are quarantined with a reason code, never silently dropped. Explanations are written by a hosted model from measured evidence; severity comes from fixed rules."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p3-dq",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dq",
+                  "fields": [
+                    {
+                      "name": "reason",
+                      "expression": "`reason`"
+                    },
+                    {
+                      "name": "sum(quarantined_rows)",
+                      "expression": "SUM(`quarantined_rows`)"
+                    },
+                    {
+                      "name": "dataset",
+                      "expression": "`dataset`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "reason",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Rule"
+                },
+                "y": {
+                  "fieldName": "sum(quarantined_rows)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Rows"
+                },
+                "color": {
+                  "fieldName": "dataset",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Dataset"
+                }
+              },
+              "frame": {
+                "title": "Quarantined rows by rule and dataset",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p3-incidents",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_incidents",
+                  "fields": [
+                    {
+                      "name": "severity",
+                      "expression": "`severity`"
+                    },
+                    {
+                      "name": "incident_type",
+                      "expression": "`incident_type`"
+                    },
+                    {
+                      "name": "subject",
+                      "expression": "`subject`"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "summary",
+                      "expression": "`summary`"
+                    },
+                    {
+                      "name": "likely_cause",
+                      "expression": "`likely_cause`"
+                    },
+                    {
+                      "name": "recommended_action",
+                      "expression": "`recommended_action`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "severity",
+                    "displayName": "Severity"
+                  },
+                  {
+                    "fieldName": "incident_type",
+                    "displayName": "Kind"
+                  },
+                  {
+                    "fieldName": "subject",
+                    "displayName": "Subject"
+                  },
+                  {
+                    "fieldName": "category",
+                    "displayName": "Category"
+                  },
+                  {
+                    "fieldName": "summary",
+                    "displayName": "Summary"
+                  },
+                  {
+                    "fieldName": "likely_cause",
+                    "displayName": "Likely cause"
+                  },
+                  {
+                    "fieldName": "recommended_action",
+                    "displayName": "Recommended action"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "AI incident explanations",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "health",
+      "displayName": "Run health & optimisation",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "p4-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Run health & optimisation\n",
+                "\n",
+                "Per-step run monitoring from the audit log, plus the latest OPTIMIZE / liquid-clustering pass. Tables are small (~1k rows): file consolidation is the real effect, query-time changes are within noise."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p4-duration",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_health",
+                  "fields": [
+                    {
+                      "name": "step",
+                      "expression": "`step`"
+                    },
+                    {
+                      "name": "avg(avg_duration_sec)",
+                      "expression": "AVG(`avg_duration_sec`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "step",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Step"
+                },
+                "y": {
+                  "fieldName": "avg(avg_duration_sec)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Seconds"
+                }
+              },
+              "frame": {
+                "title": "Average step duration (sec)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p4-health",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_health",
+                  "fields": [
+                    {
+                      "name": "run_date",
+                      "expression": "`run_date`"
+                    },
+                    {
+                      "name": "step",
+                      "expression": "`step`"
+                    },
+                    {
+                      "name": "step_runs",
+                      "expression": "`step_runs`"
+                    },
+                    {
+                      "name": "failed_steps",
+                      "expression": "`failed_steps`"
+                    },
+                    {
+                      "name": "rows_in",
+                      "expression": "`rows_in`"
+                    },
+                    {
+                      "name": "rows_out",
+                      "expression": "`rows_out`"
+                    },
+                    {
+                      "name": "avg_duration_sec",
+                      "expression": "`avg_duration_sec`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "run_date",
+                    "displayName": "Date"
+                  },
+                  {
+                    "fieldName": "step",
+                    "displayName": "Step"
+                  },
+                  {
+                    "fieldName": "step_runs",
+                    "displayName": "Runs"
+                  },
+                  {
+                    "fieldName": "failed_steps",
+                    "displayName": "Failed"
+                  },
+                  {
+                    "fieldName": "rows_in",
+                    "displayName": "Rows in"
+                  },
+                  {
+                    "fieldName": "rows_out",
+                    "displayName": "Rows out"
+                  },
+                  {
+                    "fieldName": "avg_duration_sec",
+                    "displayName": "Avg sec"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Step health by day",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 2,
+            "width": 7,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p4-opt",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_opt",
+                  "fields": [
+                    {
+                      "name": "table_name",
+                      "expression": "`table_name`"
+                    },
+                    {
+                      "name": "cluster_by",
+                      "expression": "`cluster_by`"
+                    },
+                    {
+                      "name": "files_before",
+                      "expression": "`files_before`"
+                    },
+                    {
+                      "name": "files_after",
+                      "expression": "`files_after`"
+                    },
+                    {
+                      "name": "bytes_before",
+                      "expression": "`bytes_before`"
+                    },
+                    {
+                      "name": "bytes_after",
+                      "expression": "`bytes_after`"
+                    },
+                    {
+                      "name": "query_ms_before",
+                      "expression": "`query_ms_before`"
+                    },
+                    {
+                      "name": "query_ms_after",
+                      "expression": "`query_ms_after`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "table_name",
+                    "displayName": "Table"
+                  },
+                  {
+                    "fieldName": "cluster_by",
+                    "displayName": "Clustered by"
+                  },
+                  {
+                    "fieldName": "files_before",
+                    "displayName": "Files before"
+                  },
+                  {
+                    "fieldName": "files_after",
+                    "displayName": "Files after"
+                  },
+                  {
+                    "fieldName": "bytes_before",
+                    "displayName": "Bytes before"
+                  },
+                  {
+                    "fieldName": "bytes_after",
+                    "displayName": "Bytes after"
+                  },
+                  {
+                    "fieldName": "query_ms_before",
+                    "displayName": "Query ms before"
+                  },
+                  {
+                    "fieldName": "query_ms_after",
+                    "displayName": "Query ms after"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Latest optimisation pass (before \u2192 after)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F6F8F5",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#1B3A2D",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#2E8B57",
+        "#FFA600",
+        "#4E5185",
+        "#DE5582",
+        "#1D425C",
+        "#995495",
+        "#99DDB4"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

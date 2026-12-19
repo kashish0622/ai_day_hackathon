@@ -1,0 +1,130 @@
+resources:
+  jobs:
+    agripulse_pipeline:
+      name: agripulse-pipeline
+      description: Bronze (Auto Loader) -> Silver (validate, quarantine, MERGE) -> Gold. Incremental and idempotent.
+      # STANDARD: batch pipeline, no latency requirement.
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+        app: agripulse-ai
+      parameters:
+        - name: reprocess
+          default: "false"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: bronze_ingest
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/bronze-ingest-2026-12-19.py
+            parameters: [--catalog, "${var.catalog}"]
+        - task_key: silver_gold
+          depends_on:
+            - task_key: bronze_ingest
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/silver-gold-pipeline-2026-12-19.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --reprocess
+              - "{{job.parameters.reprocess}}"
+
+    agripulse_fault_injection:
+      name: agripulse-fault-injection
+      description: Seeded, reproducible data generation and fault injection into the landing volume.
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+        app: agripulse-ai
+      parameters:
+        - name: seed
+          default: "42"
+        - name: batches
+          default: "1,2"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: generate
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/generate-data-2026-12-19.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --seed
+              - "{{job.parameters.seed}}"
+              - --batches
+              - "{{job.parameters.batches}}"
+
+    agripulse_anomaly_detection:
+      name: agripulse-anomaly-detection
+      description: IsolationForest anomaly detection on pipeline workload telemetry, tracked in MLflow.
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+        app: agripulse-ai
+      environments:
+        - environment_key: ml
+          spec:
+            environment_version: "4"
+            dependencies:
+              - scikit-learn
+              - mlflow
+      tasks:
+        - task_key: detect
+          environment_key: ml
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/anomaly-detection-2026-12-19.py
+            parameters: [--catalog, "${var.catalog}"]
+
+    agripulse_incident_explanations:
+      name: agripulse-incident-explanations
+      description: AI incident explanations via ai_query (hosted model service) over anomalies and data-quality issues.
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+        app: agripulse-ai
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: explain
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/incident-explanations-2026-12-19.py
+            parameters: [--catalog, "${var.catalog}"]
+
+    agripulse_monitoring_optimization:
+      name: agripulse-monitoring-optimization
+      description: Run-monitoring views plus liquid clustering / OPTIMIZE / ANALYZE with before-after evidence.
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+        app: agripulse-ai
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      tasks:
+        - task_key: optimize
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/monitoring-optimization-2026-12-19.py
+            parameters: [--catalog, "${var.catalog}"]

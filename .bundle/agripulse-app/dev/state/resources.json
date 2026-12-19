@@ -1,0 +1,28 @@
+{
+ "state_version": 3,
+ "cli_version": "1.30.0",
+ "lineage": "6030ba4e-50fb-430e-8e97-13c56f88eae6",
+ "serial": 1,
+ "features": {
+  "deployment_history_shadow": {}
+ },
+ "state": {
+  "resources.apps.agripulse_app": {
+   "__id__": "agripulse-ai-kashish",
+   "state": {
+    "description": "AgriPulse AI - read-only pipeline health, anomalies with AI explanations, data quality and KPIs",
+    "name": "agripulse-ai-kashish",
+    "resources": [
+     {
+      "name": "sql-warehouse",
+      "sql_warehouse": {
+       "id": "201ac7d216213bd2",
+       "permission": "CAN_USE"
+      }
+     }
+    ],
+    "source_code_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-app/dev/files/src/app"
+   }
+  }
+ }
+}

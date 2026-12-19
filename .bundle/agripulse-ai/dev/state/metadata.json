@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "config": {
+    "bundle": {
+      "name": "agripulse-ai",
+      "target": "dev",
+      "git": {
+        "bundle_root_path": "."
+      }
+    },
+    "workspace": {
+      "file_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/files"
+    },
+    "resources": {
+      "jobs": {
+        "agripulse_anomaly_detection": {
+          "id": "994673918570113",
+          "relative_path": "resources/agripulse-silver-gold-2026-12-19.job.yml"
+        },
+        "agripulse_fault_injection": {
+          "id": "379161210956786",
+          "relative_path": "resources/agripulse-silver-gold-2026-12-19.job.yml"
+        },
+        "agripulse_incident_explanations": {
+          "id": "451080513947917",
+          "relative_path": "resources/agripulse-silver-gold-2026-12-19.job.yml"
+        },
+        "agripulse_monitoring_optimization": {
+          "id": "215669570361303",
+          "relative_path": "resources/agripulse-silver-gold-2026-12-19.job.yml"
+        },
+        "agripulse_pipeline": {
+          "id": "359660453871035",
+          "relative_path": "resources/agripulse-silver-gold-2026-12-19.job.yml"
+        }
+      }
+    },
+    "presets": {
+      "source_linked_deployment": false
+    }
+  },
+  "extra": {}
+}

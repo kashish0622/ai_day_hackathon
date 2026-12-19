@@ -1,0 +1,288 @@
+{
+ "state_version": 3,
+ "cli_version": "1.30.0",
+ "lineage": "42c98549-baec-48cb-9757-1011aa0d1467",
+ "serial": 6,
+ "features": {
+  "deployment_history_shadow": {}
+ },
+ "state": {
+  "resources.jobs.agripulse_anomaly_detection": {
+   "__id__": "994673918570113",
+   "state": {
+    "deployment": {
+     "deployment_id": "3902531701027714",
+     "kind": "BUNDLE",
+     "metadata_file_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/state/metadata.json",
+     "version_id": "4"
+    },
+    "description": "IsolationForest anomaly detection on pipeline workload telemetry, tracked in MLflow.",
+    "edit_mode": "UI_LOCKED",
+    "environments": [
+     {
+      "environment_key": "ml",
+      "spec": {
+       "dependencies": [
+        "scikit-learn",
+        "mlflow"
+       ],
+       "environment_version": "4"
+      }
+     }
+    ],
+    "format": "MULTI_TASK",
+    "max_concurrent_runs": 1,
+    "name": "agripulse-anomaly-detection",
+    "performance_target": "STANDARD",
+    "queue": {
+     "enabled": true
+    },
+    "tags": {
+     "aidevkit_project": "ai-dev-kit",
+     "app": "agripulse-ai"
+    },
+    "tasks": [
+     {
+      "disable_auto_optimization": true,
+      "environment_key": "ml",
+      "max_retries": 0,
+      "spark_python_task": {
+       "parameters": [
+        "--catalog",
+        "kashish_bhatt"
+       ],
+       "python_file": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/files/src/anomaly-detection-2026-12-19.py"
+      },
+      "task_key": "detect"
+     }
+    ]
+   }
+  },
+  "resources.jobs.agripulse_fault_injection": {
+   "__id__": "379161210956786",
+   "state": {
+    "deployment": {
+     "deployment_id": "3902531701027714",
+     "kind": "BUNDLE",
+     "metadata_file_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/state/metadata.json",
+     "version_id": "2"
+    },
+    "description": "Seeded, reproducible data generation and fault injection into the landing volume.",
+    "edit_mode": "UI_LOCKED",
+    "environments": [
+     {
+      "environment_key": "default",
+      "spec": {
+       "environment_version": "4"
+      }
+     }
+    ],
+    "format": "MULTI_TASK",
+    "max_concurrent_runs": 1,
+    "name": "agripulse-fault-injection",
+    "parameters": [
+     {
+      "default": "42",
+      "name": "seed"
+     },
+     {
+      "default": "1,2",
+      "name": "batches"
+     }
+    ],
+    "performance_target": "STANDARD",
+    "queue": {
+     "enabled": true
+    },
+    "tags": {
+     "aidevkit_project": "ai-dev-kit",
+     "app": "agripulse-ai"
+    },
+    "tasks": [
+     {
+      "environment_key": "default",
+      "spark_python_task": {
+       "parameters": [
+        "--catalog",
+        "kashish_bhatt",
+        "--seed",
+        "{{job.parameters.seed}}",
+        "--batches",
+        "{{job.parameters.batches}}"
+       ],
+       "python_file": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/files/src/generate-data-2026-12-19.py"
+      },
+      "task_key": "generate"
+     }
+    ]
+   }
+  },
+  "resources.jobs.agripulse_incident_explanations": {
+   "__id__": "451080513947917",
+   "state": {
+    "deployment": {
+     "deployment_id": "3902531701027714",
+     "kind": "BUNDLE",
+     "metadata_file_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/state/metadata.json",
+     "version_id": "5"
+    },
+    "description": "AI incident explanations via ai_query (hosted model service) over anomalies and data-quality issues.",
+    "edit_mode": "UI_LOCKED",
+    "environments": [
+     {
+      "environment_key": "default",
+      "spec": {
+       "environment_version": "4"
+      }
+     }
+    ],
+    "format": "MULTI_TASK",
+    "max_concurrent_runs": 1,
+    "name": "agripulse-incident-explanations",
+    "performance_target": "STANDARD",
+    "queue": {
+     "enabled": true
+    },
+    "tags": {
+     "aidevkit_project": "ai-dev-kit",
+     "app": "agripulse-ai"
+    },
+    "tasks": [
+     {
+      "disable_auto_optimization": true,
+      "environment_key": "default",
+      "max_retries": 0,
+      "spark_python_task": {
+       "parameters": [
+        "--catalog",
+        "kashish_bhatt"
+       ],
+       "python_file": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/files/src/incident-explanations-2026-12-19.py"
+      },
+      "task_key": "explain"
+     }
+    ]
+   }
+  },
+  "resources.jobs.agripulse_monitoring_optimization": {
+   "__id__": "215669570361303",
+   "state": {
+    "deployment": {
+     "deployment_id": "3902531701027714",
+     "kind": "BUNDLE",
+     "metadata_file_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/state/metadata.json",
+     "version_id": "6"
+    },
+    "description": "Run-monitoring views plus liquid clustering / OPTIMIZE / ANALYZE with before-after evidence.",
+    "edit_mode": "UI_LOCKED",
+    "environments": [
+     {
+      "environment_key": "default",
+      "spec": {
+       "environment_version": "4"
+      }
+     }
+    ],
+    "format": "MULTI_TASK",
+    "max_concurrent_runs": 1,
+    "name": "agripulse-monitoring-optimization",
+    "performance_target": "STANDARD",
+    "queue": {
+     "enabled": true
+    },
+    "tags": {
+     "aidevkit_project": "ai-dev-kit",
+     "app": "agripulse-ai"
+    },
+    "tasks": [
+     {
+      "disable_auto_optimization": true,
+      "environment_key": "default",
+      "max_retries": 0,
+      "spark_python_task": {
+       "parameters": [
+        "--catalog",
+        "kashish_bhatt"
+       ],
+       "python_file": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/files/src/monitoring-optimization-2026-12-19.py"
+      },
+      "task_key": "optimize"
+     }
+    ]
+   }
+  },
+  "resources.jobs.agripulse_pipeline": {
+   "__id__": "359660453871035",
+   "state": {
+    "deployment": {
+     "deployment_id": "3902531701027714",
+     "kind": "BUNDLE",
+     "metadata_file_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/state/metadata.json",
+     "version_id": "3"
+    },
+    "description": "Bronze (Auto Loader) -\u003e Silver (validate, quarantine, MERGE) -\u003e Gold. Incremental and idempotent.",
+    "edit_mode": "UI_LOCKED",
+    "environments": [
+     {
+      "environment_key": "default",
+      "spec": {
+       "environment_version": "4"
+      }
+     }
+    ],
+    "format": "MULTI_TASK",
+    "max_concurrent_runs": 1,
+    "name": "agripulse-pipeline",
+    "parameters": [
+     {
+      "default": "false",
+      "name": "reprocess"
+     }
+    ],
+    "performance_target": "STANDARD",
+    "queue": {
+     "enabled": true
+    },
+    "tags": {
+     "aidevkit_project": "ai-dev-kit",
+     "app": "agripulse-ai"
+    },
+    "tasks": [
+     {
+      "disable_auto_optimization": true,
+      "environment_key": "default",
+      "max_retries": 0,
+      "spark_python_task": {
+       "parameters": [
+        "--catalog",
+        "kashish_bhatt"
+       ],
+       "python_file": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/files/src/bronze-ingest-2026-12-19.py"
+      },
+      "task_key": "bronze_ingest"
+     },
+     {
+      "depends_on": [
+       {
+        "task_key": "bronze_ingest"
+       }
+      ],
+      "disable_auto_optimization": true,
+      "environment_key": "default",
+      "max_retries": 0,
+      "spark_python_task": {
+       "parameters": [
+        "--catalog",
+        "kashish_bhatt",
+        "--reprocess",
+        "{{job.parameters.reprocess}}"
+       ],
+       "python_file": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-ai/dev/files/src/silver-gold-pipeline-2026-12-19.py"
+      },
+      "task_key": "silver_gold"
+     }
+    ]
+   }
+  }
+ }
+}

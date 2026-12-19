@@ -1,0 +1,11 @@
+resources:
+  apps:
+    agripulse_app:
+      name: ${var.app_name}
+      description: AgriPulse AI - read-only pipeline health, anomalies with AI explanations, data quality and KPIs
+      source_code_path: ../src/app
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE

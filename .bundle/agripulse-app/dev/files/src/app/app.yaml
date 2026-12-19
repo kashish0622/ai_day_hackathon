@@ -1,0 +1,10 @@
+command:
+  - streamlit
+  - run
+  - app-2026-12-19.py
+
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: AGRIPULSE_CATALOG
+    value: kashish_bhatt

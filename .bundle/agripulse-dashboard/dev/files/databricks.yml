@@ -1,0 +1,20 @@
+bundle:
+  name: agripulse-dashboard
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: kashish_bhatt
+  schema:
+    default: gold
+  warehouse_id:
+    default: 201ac7d216213bd2
+
+targets:
+  dev:
+    default: true
+    workspace:
+      host: https://diggibyte.databricks.com
+      profile: AI_DAY

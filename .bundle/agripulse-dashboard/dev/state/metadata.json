@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "config": {
+    "bundle": {
+      "name": "agripulse-dashboard",
+      "target": "dev",
+      "git": {
+        "bundle_root_path": "."
+      }
+    },
+    "workspace": {
+      "file_path": "/Workspace/Users/kashish.b@diggibyte.com/.bundle/agripulse-dashboard/dev/files"
+    },
+    "resources": {
+      "dashboards": {
+        "agripulse_dashboard": {
+          "id": "01f1fb8bd0f21c43a8832191d5b3970c",
+          "relative_path": "resources/agripulse-dashboard-2026-12-19.dashboard.yml",
+          "file_path": "src/agripulse-dashboard-2026-12-19.lvdash.json"
+        }
+      }
+    },
+    "presets": {
+      "source_linked_deployment": false
+    }
+  },
+  "extra": {}
+}
